@@ -1,0 +1,55 @@
+{
+  "var_version": "0.1",
+  "receipt_id": "urn:var:receipt:01J8ZKQ2M4X7VN3PQR9WT5YBCD",
+  "issued_at": "2026-07-19T21:14:03Z",
+  "agent": {
+    "id_scheme": "did",
+    "id": "did:web:agents.example.com:research-01",
+    "public_key": "MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE",
+    "runtime": { "framework": "example-agent-sdk", "model": "example-model", "version": "1.4.2" }
+  },
+  "principal": {
+    "id_scheme": "domain",
+    "id": "example.com",
+    "display_name": "Example Corp"
+  },
+  "mandate": {
+    "scheme": "platform-policy",
+    "ref": "https://example.com/policies/agent-spend/research-01",
+    "hash": "9f2c8a1b4e6d3f7a0c5b8e2d1a4f7c0b3e6d9a2c5f8b1e4d7a0c3f6b9e2d5a8c",
+    "constraints_snapshot": {
+      "max_amount": { "value": "5.00", "currency": "USD" },
+      "scope": "api-data-purchases",
+      "valid_until": "2026-12-31T23:59:59Z"
+    }
+  },
+  "intent": {
+    "summary": "Purchase one query of paid pricing dataset from vendor API to complete competitive-analysis task",
+    "counterparty": { "id_scheme": "url", "id": "https://api.pricing-vendor.example" },
+    "expected_amount": { "value": "0.20", "currency": "USD" },
+    "task_ref": "run_7f3a2b"
+  },
+  "payment": {
+    "protocol": "x402",
+    "protocol_ref": "x402-pay-01J8ZKQ1XYZ",
+    "amount": { "value": "0.20", "currency": "USD" },
+    "asset": { "type": "stablecoin", "code": "USDC", "network": "base" },
+    "occurred_at": "2026-07-19T21:14:01Z"
+  },
+  "settlement": {
+    "source": "chain",
+    "ref": "0x7d3f9a2c5b8e1d4f7a0c3b6e9d2a5f8c1b4e7d0a3c6f9b2e5d8a1c4f7b0e3d6a",
+    "network": "base",
+    "status_at_issue": "settled",
+    "verifier_hint": "https://basescan.org/tx/0x7d3f9a2c5b8e1d4f7a0c3b6e9d2a5f8c1b4e7d0a3c6f9b2e5d8a1c4f7b0e3d6a"
+  },
+  "custody": {
+    "prev_receipt_hash": "3e6d9a2c5f8b1e4d7a0c3f6b9e2d5a8c9f2c8a1b4e6d3f7a0c5b8e2d1a4f7c0b",
+    "sequence": 4182
+  },
+  "signature": {
+    "alg": "EdDSA",
+    "sig": "PLACEHOLDER_BASE64URL_SIGNATURE_EXAMPLE_ONLY_NOT_VALID",
+    "key_id": "research-01-key-2026"
+  }
+}

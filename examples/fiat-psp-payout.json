@@ -1,0 +1,51 @@
+{
+  "var_version": "0.1",
+  "receipt_id": "urn:var:receipt:01J8ZM1A7B2C3D4E5F6G7H8J9K",
+  "issued_at": "2026-07-19T18:02:44Z",
+  "agent": {
+    "id_scheme": "platform",
+    "id": "acme-payouts/agent-billing-07",
+    "public_key": "MCowBQYDK2VwAyEAlf3dQxN8mKpR2vT6wY9zB4cE7hJ0nQ5sU8xA1dF4gI7"
+  },
+  "principal": {
+    "id_scheme": "lei",
+    "id": "5493001KJTIIGC8Y1R12",
+    "display_name": "Acme Marketplace Inc."
+  },
+  "mandate": {
+    "scheme": "ap2",
+    "ref": "urn:ap2:mandate:acme:vendor-payouts:2026-q3",
+    "constraints_snapshot": {
+      "max_amount": { "value": "10000.00", "currency": "CAD" },
+      "scope": "vendor-payouts",
+      "valid_until": "2026-09-30T23:59:59Z"
+    }
+  },
+  "intent": {
+    "summary": "Weekly settlement payout to marketplace vendor #88231 for cleared sales, week of 2026-07-13",
+    "counterparty": { "id_scheme": "platform", "id": "acme-vendors/88231" },
+    "expected_amount": { "value": "4312.50", "currency": "CAD" },
+    "task_ref": "payout-batch-2026-29"
+  },
+  "payment": {
+    "protocol": "fiat",
+    "protocol_ref": "po_1PxYzAbC2dEfGhIj",
+    "amount": { "value": "4312.50", "currency": "CAD" },
+    "asset": { "type": "fiat", "code": "CAD", "network": null },
+    "occurred_at": "2026-07-19T18:02:41Z"
+  },
+  "settlement": {
+    "source": "psp",
+    "ref": "tr_3PxYzDeF4gHiJkLm",
+    "status_at_issue": "pending",
+    "verifier_hint": "psp-dashboard:transfers/tr_3PxYzDeF4gHiJkLm"
+  },
+  "custody": {
+    "prev_receipt_hash": null,
+    "sequence": 0
+  },
+  "signature": {
+    "alg": "EdDSA",
+    "sig": "PLACEHOLDER_BASE64URL_SIGNATURE_EXAMPLE_ONLY_NOT_VALID"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/verifiable-agent-receipts/verifiable-agent-receipts/schema/receipt.schema.json",
+  "title": "Verifiable Agent Receipt",
+  "description": "VAR v0.1 receipt object. See SPEC.md for normative semantics.",
+  "type": "object",
+  "required": ["var_version", "receipt_id", "issued_at", "agent", "principal", "mandate", "intent", "payment", "settlement", "custody", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "var_version": { "type": "string", "const": "0.1" },
+    "receipt_id": { "type": "string", "pattern": "^urn:var:receipt:[A-Za-z0-9._~-]+$" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "agent": {
+      "type": "object",
+      "required": ["id_scheme", "id", "public_key"],
+      "additionalProperties": false,
+      "properties": {
+        "id_scheme": { "enum": ["did", "erc8004", "platform", "url"] },
+        "id": { "type": "string", "minLength": 1 },
+        "public_key": { "type": "string", "minLength": 1 },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "framework": { "type": "string" },
+            "model": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        }
+      }
+    },
+    "principal": {
+      "type": "object",
+      "required": ["id_scheme", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "id_scheme": { "enum": ["lei", "domain", "platform"] },
+        "id": { "type": "string", "minLength": 1 },
+        "display_name": { "type": "string" }
+      }
+    },
+    "mandate": {
+      "type": "object",
+      "required": ["scheme"],
+      "additionalProperties": false,
+      "properties": {
+        "scheme": { "enum": ["ap2", "platform-policy", "url", "none"] },
+        "ref": { "type": "string" },
+        "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "constraints_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_amount": { "$ref": "#/$defs/money" },
+            "scope": { "type": "string" },
+            "valid_until": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "if": { "properties": { "scheme": { "not": { "const": "none" } } } },
+      "then": { "required": ["scheme", "ref"] }
+    },
+    "intent": {
+      "type": "object",
+      "required": ["summary", "counterparty"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string", "maxLength": 2000 },
+        "counterparty": {
+          "type": "object",
+          "required": ["id_scheme", "id"],
+          "additionalProperties": false,
+          "properties": {
+            "id_scheme": { "enum": ["url", "domain", "did", "platform"] },
+            "id": { "type": "string", "minLength": 1 }
+          }
+        },
+        "expected_amount": { "$ref": "#/$defs/money" },
+        "task_ref": { "type": "string" }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": ["protocol", "protocol_ref", "amount", "asset", "occurred_at"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": { "enum": ["x402", "ap2", "acp", "fiat", "other"] },
+        "protocol_ref": { "type": "string", "minLength": 1 },
+        "amount": { "$ref": "#/$defs/money" },
+        "asset": {
+          "type": "object",
+          "required": ["type", "code"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["fiat", "stablecoin", "other"] },
+            "code": { "type": "string", "minLength": 1 },
+            "network": { "type": ["string", "null"] }
+          }
+        },
+        "occurred_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "required": ["source", "ref", "status_at_issue"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "enum": ["chain", "psp", "bank"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "network": { "type": "string" },
+        "status_at_issue": { "enum": ["pending", "settled", "failed"] },
+        "verifier_hint": { "type": "string" }
+      }
+    },
+    "custody": {
+      "type": "object",
+      "required": ["prev_receipt_hash", "sequence"],
+      "additionalProperties": false,
+      "properties": {
+        "prev_receipt_hash": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            { "type": "null" }
+          ]
+        },
+        "sequence": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "sig"],
+      "additionalProperties": false,
+      "properties": {
+        "alg": { "const": "EdDSA" },
+        "sig": { "type": "string", "minLength": 1 },
+        "key_id": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": ["value", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z0-9]{3,10}$" }
+      }
+    }
+  }
+}
