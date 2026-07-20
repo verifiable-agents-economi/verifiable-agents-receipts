@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/verifiable-agent-receipts/verifiable-agent-receipts/schema/receipt.schema.json",
+  "$id": "https://raw.githubusercontent.com/verifiable-agents-economi/verifiable-agents-receipts/main/schema/receipt.schema.json",
   "title": "Verifiable Agent Receipt",
   "description": "VAR v0.1 receipt object. See SPEC.md for normative semantics.",
   "type": "object",

@@ -20,6 +20,20 @@ VAR is **protocol-neutral**. It does not compete with x402, AP2, or ACP — it r
 - 🧩 [JSON Schema](./schema/receipt.schema.json)
 - 📦 [Example receipts](./examples/)
 
+## How VAR relates to action-receipt protocols
+
+Several projects independently arrived at "cryptographically signed receipts for AI agents" — [Agent Receipts / Obsigna](https://github.com/agent-receipts) (signed action receipts with SDKs and an MCP proxy), Microsoft's [agent-governance-toolkit](https://github.com/microsoft/agent-governance-toolkit) (offline-verifiable, hash-chained tool-call receipts with SLSA provenance export), Mastercard's Verifiable Intent, and others. We take this convergence as evidence the problem is real.
+
+VAR is deliberately narrower and deeper: it is a **payment-settlement receipt**, not a general action receipt. The difference is what the receipt is bound to and what you can do with it afterwards:
+
+| | Action-receipt protocols | VAR |
+|---|---|---|
+| Proves | *what an agent did* (tool calls, inputs, outputs) | *that the money matches the books* |
+| Bound to | tool invocation | authorizing mandate + stated intent + protocol payment + **independently checkable settlement proof** (chain / PSP / bank) |
+| Downstream | audit log inspection | deterministic **reconciliation** with a normative exception taxonomy, and an **attestation bundle** an auditor can consume |
+
+These layers compose rather than compete: an agent can emit an action receipt for every tool call *and* a VAR receipt for the subset of actions that moved money. If you maintain one of the projects above and want to align field semantics so receipts cross-reference cleanly, please open an issue — interoperability is a design goal, not a concession.
+
 ## Open questions we are actively trying to answer
 
 These are the hypotheses this project stands or falls on. If you have evidence for or against any of them, we want to hear it in [Discussions](../../discussions).

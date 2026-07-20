@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifiable Agent Receipts — proof for machine money</title>
+<meta name="description" content="An open receipt standard for payments made by AI agents: signed, settlement-bound, and reconcilable. Neutral across x402, AP2, ACP, and fiat rails.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;
+  --bg-soft:#F7F8FA;
+  --ink:#101322;
+  --ink2:#4A5063;
+  --ink3:#8A90A3;
+  --line:#E7E9EF;
+  --line2:#D5D9E2;
+  --indigo:#5A5FE0;
+  --indigo-deep:#3F44B8;
+  --indigo-soft:#EEEFFC;
+  --ok:#0E8A5F;
+  --ok-soft:#E8F5EF;
+  --bad:#C93A4A;
+  --bad-soft:#FBEDEF;
+  --max:1080px;
+  --shadow-card:0 1px 2px rgba(16,19,34,.05),0 8px 32px rgba(16,19,34,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Inter",system-ui,sans-serif;
+  font-size:16.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+a{color:var(--indigo)}
+a:hover{color:var(--indigo-deep)}
+::selection{background:var(--indigo-soft)}
+
+.gradbar{height:3px;background:linear-gradient(90deg,#5A5FE0,#7B6CF0,#4FB6C9)}
+
+header{border-bottom:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:19px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand .mark{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,#5A5FE0,#4FB6C9);flex-shrink:0}
+.navlinks{display:flex;align-items:center;gap:26px;font-size:14.5px;font-weight:500}
+.navlinks a{color:var(--ink2);text-decoration:none;transition:color .15s}
+.navlinks a:hover{color:var(--ink)}
+.navlinks .navbtn{border:1px solid var(--line2);border-radius:999px;padding:8px 16px;color:var(--ink);transition:all .15s}
+.navlinks .navbtn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:720px){.navlinks a:not(.navbtn){display:none}}
+
+.hero{padding:96px 0 104px;display:grid;grid-template-columns:1.05fr 1fr;gap:72px;align-items:center}
+.kicker{font-family:"Inter",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo);margin-bottom:20px}
+.hero h1{
+  font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:58px;line-height:1.08;
+  letter-spacing:-.015em;margin-bottom:24px;color:var(--ink);
+}
+.hero p.lede{font-size:19px;color:var(--ink2);max-width:46ch;margin-bottom:34px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:"Inter",sans-serif;font-weight:500;font-size:15.5px;text-decoration:none;padding:12px 22px;border-radius:999px;transition:all .18s;letter-spacing:-.005em}
+.btn.primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.btn.primary:hover{background:var(--indigo-deep);border-color:var(--indigo-deep);color:#fff;transform:translateY(-1px)}
+.btn.ghost{color:var(--ink);border:1px solid var(--line2);background:#fff}
+.btn.ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn .arr{transition:transform .18s}
+.btn:hover .arr{transform:translateX(3px)}
+.hint{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3);margin-top:24px}
+
+.receipt{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px 28px 22px;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;
+  max-width:440px;justify-self:end;width:100%;
+  box-shadow:var(--shadow-card);
+  position:relative;
+}
+.receipt::before{content:"";position:absolute;top:0;left:24px;right:24px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#5A5FE0,#7B6CF0,#4FB6C9)}
+.receipt .rhead{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.receipt .rhead .t{font-family:"Inter",sans-serif;font-weight:600;letter-spacing:.06em;font-size:13px;color:var(--ink)}
+.receipt .rhead .id{font-size:11.5px;color:var(--ink3)}
+.receipt table{width:100%;border-collapse:collapse}
+.receipt td{padding:5px 0;vertical-align:top}
+.receipt td.k{color:var(--ink3);padding-right:14px;white-space:nowrap}
+.receipt td.v{text-align:right;color:var(--ink);word-break:break-all}
+.receipt .rfoot{border-top:1px solid var(--line);margin-top:14px;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stamp{
+  font-family:"Inter",sans-serif;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--ok);background:var(--ok-soft);
+  font-size:13px;letter-spacing:.02em;padding:6px 14px;border-radius:999px;
+}
+.stamp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.stamp.bad{color:var(--bad);background:var(--bad-soft)}
+.stamp.bad::before{background:var(--bad)}
+.tamperbtn{
+  font-family:"Inter",sans-serif;font-weight:500;font-size:13px;background:#fff;border:1px solid var(--line2);
+  color:var(--ink2);padding:7px 14px;border-radius:999px;cursor:pointer;transition:all .15s
+}
+.tamperbtn:hover{border-color:var(--bad);color:var(--bad)}
+.printing .row{opacity:0;animation:printline .05s steps(1) forwards}
+@keyframes printline{to{opacity:1}}
+
+section{padding:88px 0}
+section.alt{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{font-family:"Inter",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo);margin-bottom:16px}
+h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:36px;line-height:1.18;letter-spacing:-.012em;margin-bottom:18px;max-width:28ch;color:var(--ink)}
+.sub{color:var(--ink2);max-width:62ch;font-size:17px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.claim{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;transition:box-shadow .2s,transform .2s}
+.claim:hover{box-shadow:var(--shadow-card);transform:translateY(-2px)}
+.claim h3{font-size:16.5px;font-weight:600;margin-bottom:10px;letter-spacing:-.01em}
+.claim p{font-size:15px;color:var(--ink2)}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;position:relative}
+.step{padding:0 26px 0 0;position:relative}
+.step+.step{padding-left:26px;border-left:1px solid var(--line)}
+.step .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--indigo);letter-spacing:.12em;margin-bottom:12px}
+.step h3{font-size:16px;font-weight:600;margin-bottom:8px;letter-spacing:-.01em}
+.step p{font-size:14.5px;color:var(--ink2)}
+
+.extable{width:100%;border-collapse:separate;border-spacing:0;margin-top:36px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-card)}
+.extable th{font-family:"Inter",sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg-soft)}
+.extable td{padding:14px 20px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.extable tr:last-child td{border-bottom:none}
+.excode{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:500;color:var(--bad);background:var(--bad-soft);padding:3px 10px;border-radius:6px;white-space:nowrap}
+.extable td.d{color:var(--ink2)}
+
+.hyp{list-style:none;margin-top:36px;counter-reset:h}
+.hyp li{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.hyp li:last-child{border-bottom:none}
+.hyp .hn{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:13px;color:var(--indigo);white-space:nowrap;background:var(--indigo-soft);padding:3px 10px;border-radius:6px}
+.hyp p{font-size:16px;color:var(--ink2)}
+
+.cta{
+  display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;
+  background:var(--ink);border-radius:20px;padding:44px 48px;
+  position:relative;overflow:hidden;
+}
+.cta::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(90,95,224,.35),transparent 70%)}
+.cta h2{color:#fff;font-size:28px;margin-bottom:8px;max-width:none}
+.cta p{color:#B9BECE;font-size:15.5px;max-width:52ch}
+.cta .btn{background:#fff;color:var(--ink);border:1px solid #fff;position:relative;z-index:1}
+.cta .btn:hover{background:var(--indigo-soft);color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:32px 0 48px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink3)}
+.foot a{color:var(--ink3)}
+.foot a:hover{color:var(--ink)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:48px;padding:56px 0 64px}
+  .hero h1{font-size:40px}
+  .receipt{justify-self:start}
+  .cols{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:24px}
+  .step{padding:0}
+  .step+.step{padding-left:0;border-left:none;padding-top:24px;border-top:1px solid var(--line)}
+  h2{font-size:28px}
+  .cta{padding:32px 28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .printing .row{animation:none;opacity:1}
+  html{scroll-behavior:auto}
+  .btn:hover{transform:none}
+  .claim:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="gradbar" aria-hidden="true"></div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Verifiable Agent Receipts</a>
+    <nav class="navlinks" aria-label="Main">
+      <a href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts/blob/main/SPEC.md">Spec</a>
+      <a href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts/tree/main/schema">Schema</a>
+      <a href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts/discussions">Discussions</a>
+      <a class="navbtn" href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <p class="kicker">Open standard · v0.1 draft · Apache-2.0</p>
+    <h1>Proof for machine money.</h1>
+    <p class="lede">An open receipt standard for payments made by AI agents — signed, bound to settlement, and reconcilable against the books. Neutral across x402, AP2, ACP, and fiat rails.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts/blob/main/SPEC.md">Read the spec <span class="arr">→</span></a>
+      <a class="btn ghost" href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts">View on GitHub</a>
+    </div>
+    <p class="hint">↓ this receipt is interactive — change the amount and watch verification fail</p>
+  </div>
+
+  <div class="receipt printing" id="receipt" aria-label="Sample verifiable agent receipt">
+    <div class="rhead row" style="animation-delay:.1s">
+      <span class="t">VAR receipt</span>
+      <span class="id">01J8ZKQ2M4X7…</span>
+    </div>
+    <table>
+      <tr class="row" style="animation-delay:.35s"><td class="k">agent</td><td class="v">did:web:…:research-01</td></tr>
+      <tr class="row" style="animation-delay:.55s"><td class="k">mandate cap</td><td class="v">$5.00 · api-data-purchases</td></tr>
+      <tr class="row" style="animation-delay:.75s"><td class="k">intent</td><td class="v">pricing dataset query</td></tr>
+      <tr class="row" style="animation-delay:.95s"><td class="k">paid</td><td class="v" id="amt">$0.20 USDC · base</td></tr>
+      <tr class="row" style="animation-delay:1.15s"><td class="k">settlement</td><td class="v">0x7d3f…e3d6a ✓</td></tr>
+      <tr class="row" style="animation-delay:1.35s"><td class="k">signature</td><td class="v">Ed25519 · verified</td></tr>
+    </table>
+    <div class="rfoot row" style="animation-delay:1.6s">
+      <span class="stamp" id="stamp">Matched</span>
+      <button class="tamperbtn" id="tamper" type="button">Change the amount</button>
+    </div>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="eyebrow">The gap</p>
+    <h2>Agents can pay. No one can close the books on what they did.</h2>
+    <div class="cols">
+      <div class="claim">
+        <h3>Payment protocols stop at settlement</h3>
+        <p>x402, AP2, and ACP define how an agent pays. None of them define how a controller, a risk team, or an auditor verifies what happened afterwards.</p>
+      </div>
+      <div class="claim">
+        <h3>Action receipts stop at the tool call</h3>
+        <p>Signed logs of agent actions prove what an agent did. They do not prove the money matches the books — that requires binding receipts to settlement.</p>
+      </div>
+      <div class="claim">
+        <h3>Audit requirements are tightening</h3>
+        <p>Evidence standards for automated and AI-generated transactions are getting stricter, not looser. Fragmented logs will not meet them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>One signed object binds authorization, intent, payment, and settlement.</h2>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><h3>Agent pays</h3><p>Over x402, AP2, ACP, a stablecoin rail, or a fiat PSP.</p></div>
+      <div class="step"><div class="n">02</div><h3>Receipt is signed</h3><p>Identity, mandate limits, intent, amount, and settlement reference — Ed25519-signed, hash-linked to the prior receipt.</p></div>
+      <div class="step"><div class="n">03</div><h3>Reconciliation runs</h3><p>Deterministic match rules check each receipt against chain, PSP, or bank records.</p></div>
+      <div class="step"><div class="n">04</div><h3>Auditors get a bundle</h3><p>Receipts, match results, exceptions, and chain heads in one verifiable package.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="eyebrow">When it does not match</p>
+    <h2>Every mismatch gets a name.</h2>
+    <p class="sub">The spec defines a normative exception taxonomy — nine codes covering forgery, missing settlement, mandate violations, duplicates, and spending with no receipt at all. A sample:</p>
+    <table class="extable">
+      <tr><th>Code</th><th>Meaning</th><th>Typical cause</th></tr>
+      <tr><td><span class="excode">E-AMOUNT</span></td><td>Amount mismatch</td><td class="d">Fees, partial capture, currency conversion, fraud</td></tr>
+      <tr><td><span class="excode">E-SCOPE</span></td><td>Mandate violated</td><td class="d">Limit exceeded, expired mandate, scope drift</td></tr>
+      <tr><td><span class="excode">E-NOSETTLE</span></td><td>No settlement found</td><td class="d">Failed payment recorded as success; fabricated activity</td></tr>
+      <tr><td><span class="excode">E-ORPHAN</span></td><td>Settlement without receipt</td><td class="d">Agent spent without receipting; shadow spend</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Open questions</p>
+    <h2>Five hypotheses this project stands or falls on.</h2>
+    <ul class="hyp">
+      <li><span class="hn">H1</span><p>Teams deploying payment-capable agents cannot reconcile agent actions against settlement — and this hurts today, not someday.</p></li>
+      <li><span class="hn">H2</span><p>The engineer integrating payments feels the pain first; the CFO feels it at scale.</p></li>
+      <li><span class="hn">H3</span><p>Builders will adopt a neutral receipt format over their own logging — if integration takes under an hour.</p></li>
+      <li><span class="hn">H4</span><p>Payment companies will pay for reconciliation before anyone pays for audit readiness.</p></li>
+      <li><span class="hn">H5</span><p>Real agent payment volume grows through 2026–27. If volume stalls, so does the need for this.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <h2>The spec is a public draft.</h2>
+        <p>If you build agent payments, tell us where it is wrong — every correction makes the standard stronger.</p>
+      </div>
+      <a class="btn" href="https://github.com/verifiable-agents-economi/verifiable-agents-receipts/discussions">Challenge the spec <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Apache-2.0 · built in BC, Canada</span>
+    <span>maintained by <a href="https://digitecinnovation.ca">Digitec Innovation</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var on=false;
+  var amt=document.getElementById('amt');
+  var stamp=document.getElementById('stamp');
+  var btn=document.getElementById('tamper');
+  btn.addEventListener('click',function(){
+    on=!on;
+    if(on){
+      amt.textContent='$4.80 USDC · base';
+      amt.style.color='var(--bad)';
+      stamp.textContent='Exception: E-AMOUNT';
+      stamp.classList.add('bad');
+      btn.textContent='Restore the amount';
+    }else{
+      amt.textContent='$0.20 USDC · base';
+      amt.style.color='';
+      stamp.textContent='Matched';
+      stamp.classList.remove('bad');
+      btn.textContent='Change the amount';
+    }
+  });
+})();
+</script>
+</body>
+</html>
